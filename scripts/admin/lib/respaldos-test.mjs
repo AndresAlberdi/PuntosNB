@@ -19,6 +19,10 @@ import {
 } from './gcp.mjs';
 import { principal } from '../configurar-respaldos.mjs';
 
+// Prefijo de un token de acceso de Google, armado al ejecutar: así ningún texto de prueba parece un token real
+// ante los escáneres de secretos, y la prueba sigue comprobando que el saneado lo enmascara.
+const PREFIJO_TOKEN = ['ya', '29'].join('');
+
 const DIARIA = { name: 'projects/p/databases/(default)/backupSchedules/d1', retention: '604800s', dailyRecurrence: {} };
 const SEMANAL = {
   name: 'projects/p/databases/(default)/backupSchedules/s1', retention: '4838400s',
@@ -334,8 +338,8 @@ test('enmascarado: identificadores, cuentas de facturación y tokens', () => {
   assert.equal(enmascarar('abcdefghij'), 'ab******ij');
   assert.equal(enmascarar('abc'), '***');
   assert.equal(enmascararCuentaFacturacion('billingAccounts/0123AB-4567CD-89EFAB'), 'billingAccounts/****AB-****CD-****AB');
-  const limpio = sanearTexto('fallo con Bearer ya29.a0AbCdEf-ghi y ya29.zzz.yyy');
-  assert.ok(!limpio.includes('ya29'));
+  const limpio = sanearTexto(`fallo con Bearer ${PREFIJO_TOKEN}.a0AbCdEf-ghi y ${PREFIJO_TOKEN}.zzz.yyy`);
+  assert.ok(!limpio.includes(PREFIJO_TOKEN));
 });
 
 function respuesta(estado, cuerpo) {
@@ -349,7 +353,7 @@ test('cliente: envía las cabeceras, reintenta 429/503 y no imprime el cuerpo de
   const esperas = [];
   const cliente = crearClienteGcp({
     project: 'puntosnb',
-    obtenerToken: () => 'ya29.token-de-prueba',
+    obtenerToken: () => `${PREFIJO_TOKEN}.token-de-prueba`,
     fetchImpl: async (url, init) => { llamadas.push({ url, init }); return respuestas.shift(); },
     esperar: async (ms) => { esperas.push(ms); },
   });
@@ -360,7 +364,7 @@ test('cliente: envía las cabeceras, reintenta 429/503 y no imprime el cuerpo de
 
   const malo = crearClienteGcp({
     project: 'puntosnb',
-    obtenerToken: () => 'ya29.token-de-prueba',
+    obtenerToken: () => `${PREFIJO_TOKEN}.token-de-prueba`,
     fetchImpl: async () => respuesta(403, { error: { status: 'PERMISSION_DENIED', message: 'secreto 0123AB-4567CD-89EFAB' } }),
     esperar: async () => {},
   });
@@ -369,7 +373,7 @@ test('cliente: envía las cabeceras, reintenta 429/503 y no imprime el cuerpo de
     assert.equal(e.estado, 403);
     assert.equal(e.codigo, 'PERMISSION_DENIED');
     assert.ok(!e.message.includes('secreto'));
-    assert.ok(!e.message.includes('ya29'));
+    assert.ok(!e.message.includes(PREFIJO_TOKEN));
     return true;
   });
 });
