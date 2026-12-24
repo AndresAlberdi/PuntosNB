@@ -90,9 +90,9 @@ Skills: `/aplicar-estandar-devsecops` (repositorio nuevo o desactualizado) y `/p
 
 ## Delegación entre agentes y costo
 
-La sesión principal orquesta y no codifica tareas extensas por sí misma. El modelo de cada agente está fijado en el campo `model` de su archivo en `.claude/agents/` (esa es la fuente de verdad): **Opus** para planificar y revisar, donde el razonamiento decide el resultado; **Sonnet** para ejecutar lo ya planificado.
+Los agentes `planificador`, `implementador` y `revisor-codigo` son globales (`~/.claude/agents/`), no de `.claude/agents/` del proyecto. El modelo de cada agente está fijado en el campo `model` de su archivo (esa es la fuente de verdad): **Opus** para planificar y revisar, donde el razonamiento decide el resultado; **Sonnet** para ejecutar lo ya planificado.
 
-1. Cambio que toca más de un archivo, una regla de negocio, datos persistidos o una integración: `planificador` → `implementador` → `revisor-codigo` (y `seguridad` si el cambio toca autenticación, reglas de acceso, IAM, dependencias o infraestructura).
+1. Use `planificador` solo si el cambio exige decisiones de diseño: una regla de negocio, un límite entre módulos, datos persistidos o una integración. Un cambio mecánico no lo necesita, aunque toque varios archivos. Todo cambio pasa por `revisor-codigo` antes del PR, y por `seguridad` si toca autenticación, reglas de acceso, IAM, dependencias o infraestructura.
 2. Búsquedas amplias en el código: delegar en el agente integrado `Explore` (modelo económico) en vez de leer muchos archivos en la sesión principal.
 3. Al delegar, pasar rutas, el plan y el criterio de terminado; no pegar contenido extenso. Cada subagente vuelve a cargar este archivo y lee lo demás por ruta.
 4. No usar el modo rápido (*fast mode*) salvo pedido explícito: cuesta el doble por token.
