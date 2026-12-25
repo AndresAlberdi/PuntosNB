@@ -47,6 +47,19 @@ overrides:
   # `main`. 1.14.5 corrige ambas y satisface el `^1.9.0` que pide @firebase/firestore, asi que
   # una sola anulacion cubre las dos cadenas.
   '@grpc/grpc-js': ^1.14.5
+  # Avisos de dependencias de la aplicacion web (todos ya presentes en `main`; la base de
+  # datos de avisos los marco despues del ultimo analisis). Se fuerza la version con parche:
+  #   websocket-driver (via firebase > @firebase/database > faye-websocket): GHSA criticos y
+  #   altos hasta 0.8.3. re2js (via @firebase/firestore): alto, corregido en 2.8.7.
+  #   es-toolkit (via recharts): alto, corregido en 1.53.1.
+  # react-router-dom no necesita anulacion: se resuelve a la ultima 7.18.x con parche.
+  # Se retiran cuando firebase y recharts suban por su cuenta.
+  websocket-driver: ^0.8.3
+  re2js: ^2.8.7
+  es-toolkit: ^1.53.1
   brace-expansion@1: ^1.1.20
   brace-expansion@2: ^2.1.7
   brace-expansion@5: ^5.0.12
+  # tar 7.5.24 (via firebase-tools > superstatic > re2 > node-gyp): avisos altos corregidos en
+  # 8.x. node-gyp solo compila re2 en la instalacion; se fuerza la version con parche.
+  tar@7: ^8.1.9

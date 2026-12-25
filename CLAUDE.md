@@ -82,5 +82,18 @@ Ajuste esta tabla si los scripts de `package.json`/`pyproject.toml` tienen otros
 | `seguridad` | Revisar código, reglas Firestore/IAM, Dockerfiles, IaC, dependencias; interpretar informes; proponer remediaciones | Modificar archivos (solo lectura y comandos de análisis) |
 | `deploy` | Desplegar a staging con `deploy.sh`, diagnosticar despliegues y health checks, guiar rollbacks | Ejecutar `deploy.sh prod`, crear tags, usar `--forzar` |
 | `proyectos` | Revisar estado del proyecto frente al estándar, preparar actas de pase a producción, métricas DORA, resúmenes para dirección | Modificar archivos |
+| `planificador` (Opus) | Planificar antes de implementar: pasos exactos, pruebas, riesgos y decisiones pendientes | Modificar archivos |
+| `implementador` (Sonnet) | Ejecutar un plan ya definido, escribir pruebas, corregir lint/tipos/pruebas | Tomar decisiones de diseño; desplegar |
+| `revisor-codigo` (Opus) | Revisar el diff tras implementar y antes del PR: corrección, reglas de este archivo, pruebas | Modificar archivos |
 
 Skills: `/aplicar-estandar-devsecops` (repositorio nuevo o desactualizado) y `/pase-a-produccion` (antes de crear un tag de release).
+
+## Delegación entre agentes y costo
+
+Los agentes `planificador`, `implementador` y `revisor-codigo` son globales (`~/.claude/agents/`), no de `.claude/agents/` del proyecto. El modelo de cada agente está fijado en el campo `model` de su archivo (esa es la fuente de verdad): **Opus** para planificar y revisar, donde el razonamiento decide el resultado; **Sonnet** para ejecutar lo ya planificado.
+
+1. Use `planificador` solo si el cambio exige decisiones de diseño: una regla de negocio, un límite entre módulos, datos persistidos o una integración. Un cambio mecánico no lo necesita, aunque toque varios archivos. Todo cambio pasa por `revisor-codigo` antes del PR, y por `seguridad` si toca autenticación, reglas de acceso, IAM, dependencias o infraestructura.
+2. Búsquedas amplias en el código: delegar en el agente integrado `Explore` (modelo económico) en vez de leer muchos archivos en la sesión principal.
+3. Al delegar, pasar rutas, el plan y el criterio de terminado; no pegar contenido extenso. Cada subagente vuelve a cargar este archivo y lee lo demás por ruta.
+4. No usar el modo rápido (*fast mode*) salvo pedido explícito: cuesta el doble por token.
+5. **Este archivo es estable.** No registrar aquí avances, estado, fechas de sesión ni pendientes (van en el historial de git y en los PR). Un `CLAUDE.md` que no cambia entre sesiones permite reutilizar la caché de contexto en la sesión principal y en cada subagente; cada edición la invalida.
