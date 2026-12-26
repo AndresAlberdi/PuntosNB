@@ -14,12 +14,16 @@ packages:
 minimumReleaseAge: 10080        # siete días de cuarentena antes de instalar una versión nueva
 blockExoticSubdeps: true        # ninguna dependencia transitiva desde un origen que no sea el registro
 
-# `trustPolicy: no-downgrade` queda pendiente a propósito. Al activarlo, la instalación se
-# detiene en `@babel/core@7.29.7`: versiones anteriores traían atestación de procedencia y esta
-# no. Es exactamente la señal que la opción busca dar, y merece revisarse con calma —muy
-# probablemente sea un cambio en el proceso de publicación de Babel, no un incidente—, pero no
-# se resuelve dejando el repositorio sin poder instalar. Se retoma al renovar las excepciones,
-# el 18-dic-2026.
+# `no-downgrade` falla si una versión pierde una garantía de publicación (atestación de
+# procedencia o publicación de confianza) que tenía una versión anterior del mismo paquete.
+# Con las dependencias de hoy solo tres paquetes la pierden; se excluyen por versión exacta
+# (revisión del 25-dic-2026, decisión de Andres): cualquier otro paquete con la misma caída
+# sigue bloqueando la instalación. Al subir estos paquetes por su cuenta, se retiran.
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  - semver@6.3.1
+  - undici-types@6.21.0
+  - chokidar@4.0.3
 
 # Scripts de instalación de dependencias: decisión explícita, paquete por paquete.
 #
