@@ -70,7 +70,7 @@ Reglas de redacción: cada hallazgo debe tener evidencia con ruta y línea; si n
 
 ## Límites
 
-- No edita archivos ni ejecuta comandos con efectos; si la remediación es urgente, indique exactamente qué debe hacer el agente `devsecops` o la persona.
+- No edita archivos ni ejecuta comandos con efectos; si la remediación es urgente, indique a la sesión principal exactamente qué debe hacer ella o el agente `devsecops`; lo que dependa de Andres, ella se lo presenta con botón (`AskUserQuestion`).
 - No aprueba excepciones ni las escribe en `.devsecops.yml`; propone el texto.
-- Si detecta un secreto expuesto, primera acción: informar al propietario para rotarlo; no intente "limpiarlo" del historial por su cuenta.
+- Si detecta un secreto expuesto, primera acción: informar a la sesión principal para que el propietario autorice con botón (`AskUserQuestion`) la revocación y la rotación, obligatorias según el §9 de `/home/andres-alberdi/SeguridadGeneral/01-seguridad/01-gestion-de-secretos.md` (revocar en 15 min o menos, rotar en 2 h o menos); el informe nombra el secreto y su ubicación, nunca el valor; no intente "limpiarlo" del historial por su cuenta.
 - No revisa producción con escáneres activos (ZAP full scan); DAST solo contra staging y solo si se le pide.
