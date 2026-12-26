@@ -14,12 +14,16 @@ packages:
 minimumReleaseAge: 10080        # siete días de cuarentena antes de instalar una versión nueva
 blockExoticSubdeps: true        # ninguna dependencia transitiva desde un origen que no sea el registro
 
-# `trustPolicy: no-downgrade` queda pendiente a propósito. Al activarlo, la instalación se
-# detiene en `@babel/core@7.29.7`: versiones anteriores traían atestación de procedencia y esta
-# no. Es exactamente la señal que la opción busca dar, y merece revisarse con calma —muy
-# probablemente sea un cambio en el proceso de publicación de Babel, no un incidente—, pero no
-# se resuelve dejando el repositorio sin poder instalar. Se retoma al renovar las excepciones,
-# el 18-dic-2026.
+# `no-downgrade` falla si una versión pierde una garantía de publicación (atestación de
+# procedencia o publicación de confianza) que tenía una versión anterior del mismo paquete.
+# Con las dependencias de hoy solo tres paquetes la pierden; se excluyen por versión exacta
+# (revisión del 25-dic-2026, decisión de Andres): cualquier otro paquete con la misma caída
+# sigue bloqueando la instalación. Al subir estos paquetes por su cuenta, se retiran.
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  - semver@6.3.1
+  - undici-types@6.21.0
+  - chokidar@4.0.3
 
 # Scripts de instalación de dependencias: decisión explícita, paquete por paquete.
 #
@@ -47,6 +51,19 @@ overrides:
   # `main`. 1.14.5 corrige ambas y satisface el `^1.9.0` que pide @firebase/firestore, asi que
   # una sola anulacion cubre las dos cadenas.
   '@grpc/grpc-js': ^1.14.5
+  # Avisos de dependencias de la aplicacion web (todos ya presentes en `main`; la base de
+  # datos de avisos los marco despues del ultimo analisis). Se fuerza la version con parche:
+  #   websocket-driver (via firebase > @firebase/database > faye-websocket): GHSA criticos y
+  #   altos hasta 0.8.3. re2js (via @firebase/firestore): alto, corregido en 2.8.7.
+  #   es-toolkit (via recharts): alto, corregido en 1.53.1.
+  # react-router-dom no necesita anulacion: se resuelve a la ultima 7.18.x con parche.
+  # Se retiran cuando firebase y recharts suban por su cuenta.
+  websocket-driver: ^0.8.3
+  re2js: ^2.8.7
+  es-toolkit: ^1.53.1
   brace-expansion@1: ^1.1.20
   brace-expansion@2: ^2.1.7
   brace-expansion@5: ^5.0.12
+  # tar 7.5.24 (via firebase-tools > superstatic > re2 > node-gyp): avisos altos corregidos en
+  # 8.x. node-gyp solo compila re2 en la instalacion; se fuerza la version con parche.
+  tar@7: ^8.1.9
